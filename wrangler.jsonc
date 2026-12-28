@@ -5,7 +5,7 @@
   "r2_buckets": [
     {
       "binding": "GALLERY_BUCKET",
-      "bucket_name": "my-gallery-bucket"
+      "bucket_name": "thedumplingbucket"
     }
   ]
 }
