@@ -47,7 +47,7 @@ export async function handleGalleryAdmin(request, env, url, corsHeaders, helpers
     return jsonResponse({ keys, folders: Array.from(folders).sort() }, 200, corsHeaders);
   }
 
-  // POST /gallery/admin/folder -> create folder placeholder
+
   if (path === "/gallery/admin/folder" && request.method === "POST") {
     let body = {};
     try {
