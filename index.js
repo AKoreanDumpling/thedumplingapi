@@ -1,7 +1,7 @@
 import { handleGalleryAuth } from "./gallery/auth.js";
 import { handleGalleryImage } from "./gallery/image.js";
 
-const ALLOWED_ORIGIN = "https://*.akoreandumpling.ca";
+const ALLOWED_ORIGIN = "https://gallery.akoreandumpling.ca";
 
 export default {
   async fetch(request, env) {
