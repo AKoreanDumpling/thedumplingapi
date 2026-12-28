@@ -1,0 +1,11 @@
+{
+  "name": "mydomainapi",
+  "main": "index.js",
+  "compatibility_date": "2026-01-01",
+  "r2_buckets": [
+    {
+      "binding": "GALLERY_BUCKET",
+      "bucket_name": "my-gallery-bucket"
+    }
+  ]
+}
