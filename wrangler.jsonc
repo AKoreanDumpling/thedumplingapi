@@ -7,5 +7,10 @@
       "binding": "GALLERY_BUCKET",
       "bucket_name": "thedumplingbucket"
     }
-  ]
+  ],
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    }
 }
