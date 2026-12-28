@@ -1,10 +1,14 @@
 import { handleGalleryAuth } from "./gallery/auth.js";
 import { handleGalleryImage } from "./gallery/image.js";
+import { handleGalleryAdmin } from "./gallery/admin.js";
 
-const ALLOWED_ORIGIN = "https://gallery.akoreandumpling.ca";
+const ALLOWED_ORIGINS = new Set([
+  "https://gallery.akoreandumpling.ca",
+  "https://admin.gallery.akoreandumpling.ca",
+]);
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const corsHeaders = getCorsHeaders(request);
 
@@ -13,6 +17,13 @@ export default {
     }
 
     const helpers = { getAccessCodes, normalizeFolder, jsonResponse };
+
+    if (url.pathname === "/gallery/admin" || url.pathname.startsWith("/gallery/admin/")) {
+      if (!isAuthenticatedByAccess(request, ctx)) {
+        return jsonResponse({ error: "Unauthorized" }, 401, corsHeaders);
+      }
+      return handleGalleryAdmin(request, env, url, corsHeaders, helpers);
+    }
 
     if (url.pathname === "/gallery/auth" && request.method === "POST") {
       return handleGalleryAuth(request, env, url, corsHeaders, helpers);
@@ -26,12 +37,20 @@ export default {
   },
 };
 
+function isAuthenticatedByAccess(request, ctx) {
+  if (ctx && ctx.access) {
+    return true;
+  }
+  const jwtHeader = request.headers.get("Cf-Access-Jwt-Assertion");
+  return Boolean(jwtHeader && jwtHeader.trim().length > 0);
+}
+
 function getCorsHeaders(request) {
-  const origin = request.headers.get("Origin");
-  const allowOrigin = origin === ALLOWED_ORIGIN ? ALLOWED_ORIGIN : ALLOWED_ORIGIN;
+  const origin = request.headers.get("Origin") || "";
+  const allowOrigin = ALLOWED_ORIGINS.has(origin) ? origin : "https://gallery.mydomain.ca";
   return {
     "Access-Control-Allow-Origin": allowOrigin,
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Vary": "Origin",
   };
@@ -62,7 +81,7 @@ async function getAccessCodes(env) {
 }
 
 function normalizeFolder(folder) {
-  const cleaned = String(folder).trim().replace(/^\/+/, "");
+  const cleaned = String(folder || "").trim().replace(/^\/+/, "");
   if (!cleaned) return "";
   return cleaned.endsWith("/") ? cleaned : `${cleaned}/`;
 }
