@@ -89,7 +89,7 @@ export async function handleGalleryAdmin(request, env, url, corsHeaders, helpers
     }
 
     if (folder === "config/") {
-      return jsonResponse({ error: "Cannot upload to config/" }, 400, corsHeaders);
+      return jsonResponse({ error: "Cannot upload to \"config/\"" }, 400, corsHeaders);
     }
 
     const safeName = file.name.replace(/^\/+/, "");
